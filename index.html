@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>英語パーツ練習</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&family=Noto+Sans+JP:wght@400;700&display=swap');
+  :root {
+    --bg: #0a0a0a; --surface: #141414; --surface2: #1e1e1e; --border: #2a2a2a;
+    --accent: #e8d5a3; --accent2: #c4a882; --text: #f0ece4; --muted: #555;
+    --red: #c97070; --yellow: #c4a882; --green: #7db87d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); color: var(--text); font-family: 'Noto Sans JP', sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 16px 16px 32px; }
+  .title { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.25em; color: var(--accent); text-transform: uppercase; margin-bottom: 14px; text-align: center; }
+  .stats { display: flex; gap: 6px; width: 100%; max-width: 540px; margin-bottom: 12px; }
+  .stat-box { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 4px; text-align: center; }
+  .stat-num { font-family: 'IBM Plex Mono', monospace; font-size: 20px; font-weight: 700; line-height: 1; }
+  .stat-label { font-family: 'IBM Plex Mono', monospace; font-size: 8px; color: var(--muted); margin-top: 4px; }
+  .progress-wrap { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 540px; margin-bottom: 12px; }
+  .progress-bar { flex: 1; height: 2px; background: var(--surface2); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.4s ease; }
+  .progress-text { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); min-width: 52px; text-align: right; }
+  .select-wrap { width: 100%; max-width: 540px; margin-bottom: 12px; }
+  select { width: 100%; font-family: 'IBM Plex Mono', monospace; font-size: 13px; padding: 10px 36px 10px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--accent); cursor: pointer; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23e8d5a3' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; outline: none; }
+  select option { background: #1a1a1a; }
+  .card { width: 100%; max-width: 540px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 32px 24px; text-align: center; min-height: 190px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; margin-bottom: 14px; user-select: none; -webkit-user-select: none; }
+  .card-cat { font-family: 'IBM Plex Mono', monospace; font-size: 9px; letter-spacing: 0.15em; color: var(--accent2); text-transform: uppercase; margin-bottom: 16px; padding: 3px 10px; border: 1px solid #333; border-radius: 20px; }
+  .card-jp { font-size: 19px; font-weight: 700; color: var(--text); line-height: 1.55; }
+  .card-hint { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); margin-top: 16px; }
+  .card-en { font-family: 'IBM Plex Mono', monospace; font-size: 15px; font-weight: 700; color: var(--accent); line-height: 1.65; margin-top: 16px; cursor: pointer; transition: color 0.2s; }
+  .card-en.speaking { color: var(--green); }
+  .btn-row { display: flex; gap: 8px; width: 100%; max-width: 540px; }
+  .btn { flex: 1; font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 700; padding: 11px 4px; border-radius: 8px; border: 1px solid transparent; cursor: pointer; line-height: 1.5; }
+  .btn:disabled { opacity: 0.25; cursor: not-allowed; }
+  .btn-again { background: #2d1818; border-color: var(--red); color: var(--red); }
+  .btn-hard { background: #2d2410; border-color: var(--yellow); color: var(--yellow); }
+  .btn-good { background: #152515; border-color: var(--green); color: var(--green); }
+  .btn-inactive { background: var(--surface); border-color: var(--border); color: #333; }
+  .result { width: 100%; max-width: 540px; text-align: center; }
+  .result-title { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.2em; color: var(--accent); text-transform: uppercase; margin-bottom: 20px; }
+  .result-stats { display: flex; gap: 8px; margin-bottom: 24px; }
+  .result-box { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 8px; text-align: center; }
+  .result-num { font-family: 'IBM Plex Mono', monospace; font-size: 28px; font-weight: 700; }
+  .result-label { font-family: 'IBM Plex Mono', monospace; font-size: 9px; color: var(--muted); margin-top: 6px; }
+  .btn-restart { font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 700; padding: 13px 36px; border-radius: 8px; border: none; background: var(--accent); color: #0a0a0a; cursor: pointer; }
+  .empty { text-align: center; color: var(--muted); font-family: 'IBM Plex Mono', monospace; font-size: 12px; margin-top: 40px; line-height: 2; }
+  .btn-all { font-family: 'IBM Plex Mono', monospace; font-size: 12px; margin-top: 16px; padding: 10px 20px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface2); color: var(--accent); cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="title">英語パーツ練習</div>
+<div class="stats" id="statsRow"></div>
+<div class="progress-wrap">
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  <div class="progress-text" id="progressText">0 / 0</div>
+</div>
+<div class="select-wrap">
+  <select id="catSelect" onchange="onCatChange()"></select>
+</div>
+<div id="mainArea"></div>
+<script>
+const ALL_PHRASES = [
+  { jp: "私はゴルフをした", en: "I played golf.", cat: "ゴルフ・お出かけ" },
+  { jp: "私は前回スコアが悪かった", en: "I had a bad score last time.", cat: "ゴルフ・お出かけ" },
+  { jp: "私は上手くなりたかった", en: "I wanted to get better.", cat: "ゴルフ・お出かけ" },
+  { jp: "私は帰り道に立ち寄った", en: "I stopped by on my way home.", cat: "ゴルフ・お出かけ" },
+  { jp: "私は毎日そこに行っていた", en: "I used to go there every day.", cat: "ゴルフ・お出かけ" },
+  { jp: "私はいつも正午に起きる", en: "I always get up at noon.", cat: "朝ルーティン" },
+  { jp: "私はコンタクトをつける", en: "I put on my contact lenses.", cat: "朝ルーティン" },
+  { jp: "私は歯を磨く", en: "I brush my teeth.", cat: "朝ルーティン" },
+  { jp: "私はひげを剃る", en: "I shave my beard.", cat: "朝ルーティン" },
+  { jp: "私はこれからは趣味に時間を使いたい", en: "From now on, I want to spend more time on my hobbies.", cat: "朝ルーティン" },
+  { jp: "私の趣味はトレッキング、ドライブ、キャンプだ", en: "My hobbies are trekking, driving and camping.", cat: "趣味・山" },
+  { jp: "私はよく山に行っていた", en: "I used to go to the mountains.", cat: "趣味・山" },
+  { jp: "視界に入るもの全てが雪で覆われていた", en: "Everything in sight was covered in snow.", cat: "趣味・山" },
+  { jp: "不思議なくらい静かだった", en: "It was eerily silent.", cat: "趣味・山" },
+  { jp: "適切な装備を持つことが重要だ", en: "It's important to have the right gear.", cat: "趣味・山" },
+  { jp: "息をのむような絶景が広がっていた", en: "There was breathtaking scenery all around.", cat: "趣味・山" },
+  { jp: "空気が澄んでいて清々しかった", en: "The air was crisp and clean.", cat: "趣味・山" },
+  { jp: "アイゼンとピッケルが必要だ", en: "You need crampons and an ice axe.", cat: "趣味・山" },
+  { jp: "私は富士スピードウェイに行く予定だ", en: "I'm going to Fuji Speedway.", cat: "レース・ホテル" },
+  { jp: "そこで24時間レースが開催される", en: "A 24-hour race is being held there.", cat: "レース・ホテル" },
+  { jp: "私は部屋を予約した", en: "I booked a room.", cat: "レース・ホテル" },
+  { jp: "そのホテルプランにはスペシャルチケットが含まれている", en: "The hotel plan includes a special ticket.", cat: "レース・ホテル" },
+  { jp: "そのチケットでパドックに入ることができる", en: "It allows me to access the paddocks.", cat: "レース・ホテル" },
+  { jp: "指定席も使うことができる", en: "I can also use a reserved seat.", cat: "レース・ホテル" },
+  { jp: "私は何度もそこに行ったことがある", en: "I've been there many times.", cat: "レース・ホテル" },
+  { jp: "私は過去3年間そこに年3回滞在している", en: "I've been staying there three times a year for the past three years.", cat: "レース・ホテル" },
+  { jp: "そこはハイアットが運営している", en: "It's operated by Hyatt.", cat: "レース・ホテル" },
+  { jp: "だからかなり豪華だ", en: "So it's quite luxurious.", cat: "レース・ホテル" },
+  { jp: "部屋は1〜2人には十分広い", en: "The rooms are spacious enough for one or two people.", cat: "レース・ホテル" },
+  { jp: "私はスポーツカーの排気音が大好きだ", en: "I love the exhaust notes of sports cars.", cat: "レース・ホテル" },
+  { jp: "だからそのホテルは私にぴったりだ", en: "That's why the hotel is perfect for me.", cat: "レース・ホテル" },
+  { jp: "そのレースには2種類の車がある", en: "There are two types of cars in the race.", cat: "レース・車" },
+  { jp: "一つはGT、もう一つはフォーミュラカーだ", en: "One is GT cars, and the other is formula cars.", cat: "レース・車" },
+  { jp: "GTカーは市販車をベースにしている", en: "GT cars are based on production cars.", cat: "レース・車" },
+  { jp: "スペックをアップグレードしている", en: "They come with upgraded specs.", cat: "レース・車" },
+  { jp: "一般の人でも買うことができる", en: "They are available to regular people.", cat: "レース・車" },
+  { jp: "今回は一人で行く", en: "This time I'm going alone.", cat: "レース・車" },
+  { jp: "妻が一緒に来ることもある", en: "My wife sometimes comes with me.", cat: "レース・車" },
+  { jp: "妻はいつもスパトリートメントを楽しんでいる", en: "She always enjoys the spa treatments.", cat: "レース・車" },
+  { jp: "私は通勤中にメールとSNSをチェックする", en: "I check emails and social media on my commute.", cat: "通勤・音楽" },
+  { jp: "私はタクシーで通勤している", en: "I commute by taxi.", cat: "通勤・音楽" },
+  { jp: "だから今やっていることに集中できる", en: "So I can focus on what I'm doing.", cat: "通勤・音楽" },
+  { jp: "約20分かかる", en: "It takes around 20 minutes.", cat: "通勤・音楽" },
+  { jp: "月曜日はいつも渋滞がある", en: "There's usually traffic on Mondays.", cat: "通勤・音楽" },
+  { jp: "月曜は週の始まりだから", en: "Since it's the start of the week.", cat: "通勤・音楽" },
+  { jp: "私はいくつかのルートを持っている", en: "I have several routes to my office.", cat: "通勤・音楽" },
+  { jp: "どのルートが最速か確認してから決める", en: "I go with the fastest route after checking.", cat: "通勤・音楽" },
+  { jp: "乃木坂46は日本の人気アイドルグループのひとつだ", en: "Nogizaka46 is one of Japan's popular idol groups.", cat: "通勤・音楽" },
+  { jp: "彼女たちの曲を聴くと幸せでリラックスした気持ちになる", en: "Listening to their songs makes me feel happy and relaxed.", cat: "通勤・音楽" },
+  { jp: "私はそのうち約10曲を歌える", en: "I can sing about ten of them.", cat: "通勤・音楽" },
+  { jp: "私の声は平均的な男性より高い", en: "My voice is higher than the average man's.", cat: "通勤・音楽" },
+  { jp: "だから女性の曲が私の音域に合っている", en: "So female songs suit my range.", cat: "通勤・音楽" },
+  { jp: "奥田いろはは歌がとても上手い", en: "Okuda Iroha sings beautifully.", cat: "通勤・音楽" },
+  { jp: "彼女の声は人を感動させて涙を流させる", en: "Her voice moves people to tears.", cat: "通勤・音楽" },
+  { jp: "私は彼女がそれらの曲を歌うのを聴きたい", en: "I'd love to hear those songs performed by her.", cat: "通勤・音楽" },
+  { jp: "そのツアーは4月から8月まで開催される", en: "The tour runs from April through August.", cat: "通勤・音楽" },
+  { jp: "定例プロジェクト会議（出張申請）", en: "Regular project meeting", cat: "出張・ビジネス" },
+  { jp: "工事定例会議（出張申請）", en: "Regular site meeting", cat: "出張・ビジネス" },
+  { jp: "打ち合わせ（出張申請）", en: "Business meeting", cat: "出張・ビジネス" },
+  { jp: "施主・設計・ゼネコン三者定例会議", en: "OAC meeting", cat: "出張・ビジネス" },
+  { jp: "物件実査（出張申請）", en: "Site inspection", cat: "出張・ビジネス" },
+  { jp: "安全祈願祭（出張申請）", en: "Groundbreaking ceremony", cat: "出張・ビジネス" },
+  { jp: "私がよく知っているスタッフがいる", en: "There are staff members I know really well.", cat: "富士・ホテル生活" },
+  { jp: "そのホテルは4年前に開業した", en: "The hotel opened four years ago.", cat: "富士・ホテル生活" },
+  { jp: "若いスタッフはそれ以来とても成長した", en: "The younger staff have grown a lot since then.", cat: "富士・ホテル生活" },
+  { jp: "彼らは今では素晴らしいサービスを提供している", en: "They now provide excellent service.", cat: "富士・ホテル生活" },
+  { jp: "レストランのテーブルを予約しなければならない", en: "I have to book a table at the restaurant.", cat: "富士・ホテル生活" },
+  { jp: "和食レストランはイタリアンより人気がある", en: "The Japanese restaurant is more popular than the Italian one.", cat: "富士・ホテル生活" },
+  { jp: "外国人訪問者が多い", en: "There are many foreign visitors.", cat: "富士・ホテル生活" },
+  { jp: "私はいつも焼き野菜と焼きチキンを頼む", en: "I always order grilled vegetables and grilled chicken.", cat: "富士・ホテル生活" },
+  { jp: "漬物もある", en: "They also serve pickles.", cat: "富士・ホテル生活" },
+  { jp: "私は3泊4日滞在する", en: "I'm staying for three nights and four days.", cat: "富士・ホテル生活" },
+  { jp: "私は東京から車で行く", en: "I drive from Tokyo.", cat: "富士・ホテル生活" },
+  { jp: "最終日は朝寝坊する", en: "On the last day, I sleep in.", cat: "富士・ホテル生活" },
+  { jp: "荷造りの準備をする時間が十分にある", en: "I have plenty of time to prepare for packing.", cat: "富士・ホテル生活" },
+  { jp: "たぶん正午まで寝るだろう", en: "I'll probably sleep until noon.", cat: "富士・ホテル生活" },
+  { jp: "私はちょうどお風呂から上がったところだ", en: "I just got out of the bath.", cat: "仕事・キャリア" },
+  { jp: "私は大阪のリーガロイヤルホテルに滞在している", en: "I'm staying at the RIHGA Royal Hotel in Osaka.", cat: "仕事・キャリア" },
+  { jp: "私は明日土地の売主との打ち合わせがある", en: "I have a meeting with a landowner tomorrow.", cat: "仕事・キャリア" },
+  { jp: "その土地は物流に適した好立地にある", en: "The land is in a great location for logistics.", cat: "仕事・キャリア" },
+  { jp: "私の会社は米国に本社を置いている", en: "My company is headquartered in the US.", cat: "仕事・キャリア" },
+  { jp: "私はマネージングディレクターとして働いている", en: "I work as a managing director.", cat: "仕事・キャリア" },
+  { jp: "私の会社は米国でオフィス開発で有名だ", en: "My company is famous for office development in the US.", cat: "仕事・キャリア" },
+  { jp: "欧州とアジアもカバーするグローバル企業だ", en: "It's a global firm covering Europe and Asia as well.", cat: "仕事・キャリア" },
+  { jp: "日本支社は2021年に設立された", en: "The Japan branch was established in 2021.", cat: "仕事・キャリア" },
+  { jp: "私たちは実績を積む必要がある", en: "We need to build a track record.", cat: "仕事・キャリア" },
+  { jp: "私たちはこの業界での信頼を得る必要がある", en: "We need to earn trust in this industry.", cat: "仕事・キャリア" },
+  { jp: "私たちは主にオフィスと物流に注力してきた", en: "We've been focused mainly on office and logistics.", cat: "仕事・キャリア" },
+  { jp: "私は物流案件を統括している", en: "I oversee logistics deals.", cat: "仕事・キャリア" },
+  { jp: "私の経験は幅広い範囲に及んだ", en: "My experience ranged widely.", cat: "仕事・キャリア" },
+  { jp: "私はオフィス・小売・ホテル・物流を手がけた", en: "I dealt with office, retail, hotel and logistics.", cat: "仕事・キャリア" },
+  { jp: "だからこそグローバル企業に挑戦したかった", en: "That's why I wanted to try a global firm.", cat: "仕事・キャリア" },
+  { jp: "私たちはデューデリジェンスを実施する", en: "We conduct due diligence.", cat: "仕事・キャリア" },
+  { jp: "私たちはDCFアプローチで資産評価をする", en: "We evaluate assets using a discounted cash flow approach.", cat: "仕事・キャリア" },
+  { jp: "金利などの市場環境が日米で異なる", en: "Market conditions vary, including interest rates.", cat: "仕事・キャリア" },
+  { jp: "私たちは数字の見方が違う", en: "We see numbers differently.", cat: "仕事・キャリア" },
+  { jp: "それが私にとって最も難しい部分だ", en: "That's the most challenging part for me.", cat: "仕事・キャリア" },
+  { jp: "私たちは案件を前進させる必要がある", en: "We need to move forward with the deal.", cat: "仕事・キャリア" },
+  { jp: "メモにはDDの発見事項を含める", en: "The memo includes due diligence findings.", cat: "仕事・キャリア" },
+  { jp: "リスクへの対策・低減策が必要だ", en: "We need mitigation measures for the risks.", cat: "仕事・キャリア" },
+  { jp: "土壌汚染の是正措置が必要だ", en: "Remediation is required for soil contamination.", cat: "仕事・キャリア" },
+  { jp: "私たちはディール・ストラクチャーを準備する", en: "We prepare the deal structure.", cat: "仕事・キャリア" },
+  { jp: "私は想定QAを事前に準備する", en: "I prepare anticipated Q&A in advance.", cat: "仕事・キャリア" },
+  { jp: "私は事前にスクリプトを準備して暗記する", en: "I prepare scripts in advance and memorize them.", cat: "仕事・キャリア" },
+  { jp: "賃料前提の根拠を示す必要がある", en: "We need to provide the rationale for rent assumptions.", cat: "仕事・キャリア" },
+  { jp: "賃料予測の根拠と支持データを示す", en: "We provide rent assumptions and supporting rationale.", cat: "仕事・キャリア" },
+];
+const ALL_PHRASES2 = [
+  { jp: "これは供給が限られた市場だ", en: "This is a supply-constrained market.", cat: "ICプレゼン・マーケット" },
+  { jp: "私たちは早い段階で参入できる", en: "We can enter at an early stage.", cat: "ICプレゼン・マーケット" },
+  { jp: "盛岡は東北地域の中心的な物流ハブだ", en: "Morioka is the central logistics hub for the Tohoku region.", cat: "ICプレゼン・マーケット" },
+  { jp: "盛岡は効率的な広域配送を可能にする", en: "Morioka enables efficient regional distribution.", cat: "ICプレゼン・マーケット" },
+  { jp: "需要は冷凍食品とEコマースによって牽引されている", en: "Demand is driven by frozen food and e-commerce.", cat: "ICプレゼン・マーケット" },
+  { jp: "これは日本全体の中食需要の拡大と整合している", en: "This is in line with the growth of ready-to-eat meals across Japan.", cat: "ICプレゼン・マーケット" },
+  { jp: "機関投資家の参入はまだ限定的だ", en: "Institutional investor participation is still limited.", cat: "ICプレゼン・マーケット" },
+  { jp: "私たちは競合に先駆けて価値を創出できる", en: "We can create value ahead of competitors.", cat: "ICプレゼン・マーケット" },
+  { jp: "冷凍冷蔵市場は大都市から地方に拡大している", en: "The cold storage market is expanding from major cities to regional areas.", cat: "ICプレゼン・マーケット" },
+  { jp: "流動性はテナント需要によって支えられている", en: "Liquidity is supported by tenant demand.", cat: "ICプレゼン・マーケット" },
+  { jp: "長期需要は食品消費トレンドに支えられている", en: "Long-term demand is supported by food consumption trends.", cat: "ICプレゼン・マーケット" },
+  { jp: "私たちは安定化後価値に対してディスカウントで参入している", en: "We are entering at a discount to stabilized value.", cat: "ICプレゼン・投資仮説" },
+  { jp: "私たちは有利なオフマーケットのポジションにいる", en: "We are in a favorable off-market position.", cat: "ICプレゼン・投資仮説" },
+  { jp: "私たちは清水建設との強い信頼関係を持っている", en: "We have strong credibility with Shimizu.", cat: "ICプレゼン・投資仮説" },
+  { jp: "このリターンは直近の国内案件と同水準だ", en: "This return is in line with our recent domestic deals.", cat: "ICプレゼン・投資仮説" },
+  { jp: "これは実行力でリーシングを通じて価値を生む実行型のディールだ", en: "This is an execution-driven deal where we create value through leasing.", cat: "ICプレゼン・投資仮説" },
+  { jp: "私たちはリーシングと安定化を通じて価値を創出する", en: "We create value through leasing and stabilization.", cat: "ICプレゼン・投資仮説" },
+  { jp: "私たちは市場上昇に依存していない", en: "We are not relying on market appreciation.", cat: "ICプレゼン・投資仮説" },
+  { jp: "私たちは早期参入により価格上昇前に資産を確保できる", en: "We can secure the asset before pricing is bid up through early entry.", cat: "ICプレゼン・投資仮説" },
+  { jp: "フォワードコミットにより割安なエントリー条件を確保できる", en: "Forward commitment allows us to secure a discounted entry basis.", cat: "ICプレゼン・投資仮説" },
+  { jp: "待てばエントリーの優位性を失う", en: "We would lose the entry advantage by waiting.", cat: "ICプレゼン・投資仮説" },
+  { jp: "これは規律あるアンダーライティングの考え方を反映している", en: "This reflects a disciplined underwriting approach.", cat: "ICプレゼン・投資仮説" },
+  { jp: "価値創出の主因はリーシングと安定化だ", en: "The key value driver is leasing and stabilization.", cat: "ICプレゼン・投資仮説" },
+  { jp: "主要なリスクはリーシングの実行だ", en: "The key risk is leasing execution.", cat: "ICプレゼン・リスク" },
+  { jp: "最悪のケースはリーシング不調と売却遅延により追加資金が必要になることだ", en: "The worst case is leasing underperformance and a delayed exit requiring additional capital.", cat: "ICプレゼン・リスク" },
+  { jp: "最大の焦点は賃料前提を正しく設定することだ", en: "The main focus is getting the rent assumptions right.", cat: "ICプレゼン・リスク" },
+  { jp: "私たちは保守的な賃料・出口CAP・金利をアンダーライトしている", en: "We underwrite conservative rent, exit cap, and interest rates.", cat: "ICプレゼン・リスク" },
+  { jp: "私たちは保守的な前提とモニタリングでリスクを管理する", en: "We manage risk through conservative assumptions and active monitoring.", cat: "ICプレゼン・リスク" },
+  { jp: "私たちは出口タイミングの柔軟性を維持する", en: "We retain flexibility on exit timing.", cat: "ICプレゼン・リスク" },
+  { jp: "法的拘束はなくダウンサイドは案件を失うことに限定される", en: "There is no binding commitment, so the downside is limited to losing the deal.", cat: "ICプレゼン・リスク" },
+  { jp: "売却遅延により追加資金が必要となる可能性がある", en: "A delayed exit may require additional capital.", cat: "ICプレゼン・リスク" },
+  { jp: "当社の優位性は冷凍冷蔵分野でリーシングと安定化を実行できる能力だ", en: "Our advantage is our ability to execute leasing and stabilization in cold storage.", cat: "ICプレゼン・実行力" },
+  { jp: "私たちはテナント需要の明確なシグナルを確認している", en: "We see clear indications of tenant demand.", cat: "ICプレゼン・実行力" },
+  { jp: "私たちの実績は東京と大阪に基づいている", en: "Our track record is based on deals in Tokyo and Osaka.", cat: "ICプレゼン・実行力" },
+  { jp: "私たちは案件ごとに資本調達する計画だ", en: "We plan to raise capital on a deal-by-deal basis.", cat: "ICプレゼン・実行力" },
+  { jp: "私たちは既存の投資家関係を活用する", en: "We leverage our existing investor relationships.", cat: "ICプレゼン・実行力" },
+  { jp: "この案件はローカルプラットフォームで最も効果的に実行できる", en: "This deal is best delivered through our local platform.", cat: "ICプレゼン・実行力" },
+  { jp: "私たちは実績と投資家への直接アクセスを持っている", en: "We have a strong track record and direct access to investors.", cat: "ICプレゼン・実行力" },
+  { jp: "HAPPの条件ではレバレッジ等によりリターンが目標に達しない", en: "Under HAPP constraints, returns would not meet target levels due to leverage and fixed terms.", cat: "ICプレゼン・実行力" },
+  { jp: "私たちは理解のある投資家と組んでいる", en: "We partner with informed investors.", cat: "ICプレゼン・実行力" },
+  { jp: "買主として国内リース会社や不動産ファンドが想定される", en: "Likely buyers include domestic leasing companies and real estate funds.", cat: "ICプレゼン・実行力" },
+  { jp: "この案件はHAPPの日本物流基準に適合していると考えている", en: "We believe this opportunity fits HAPP's criteria for logistics in Japan.", cat: "GLP富里・プレゼン" },
+  { jp: "それは安定したインカムと配当利回りをサポートできる", en: "It can provide stable income and support distribution yield.", cat: "GLP富里・プレゼン" },
+  { jp: "明確な賃料ギャップがあり不確実性の吸収とアップサイドを提供できる", en: "There is a clear rent gap which can help absorb uncertainty and provide upside.", cat: "GLP富里・プレゼン" },
+  { jp: "タイミングはHAPPのドライパウダーと案件パイプラインに合致している", en: "The timing matches well with HAPP's available dry powder and deal pipeline.", cat: "GLP富里・プレゼン" },
+  { jp: "その物件は成田空港近くの2階建てドライ倉庫だ", en: "The asset is a two-story dry warehouse near Narita Airport.", cat: "GLP富里・プレゼン" },
+  { jp: "2007年に建設されて最近まで日本通運が全棟賃借していた", en: "It was built in 2007 and was fully leased by Nippon Express until recently.", cat: "GLP富里・プレゼン" },
+  { jp: "現在は2026年から2031年まで地場3PLに賃貸されている", en: "It is now leased to a local 3PL operator from 2026 to 2031.", cat: "GLP富里・プレゼン" },
+  { jp: "賃料は2029年にCPIに基づき上限5%で増加する", en: "Rent will increase in 2029 based on CPI, capped at 5%.", cat: "GLP富里・プレゼン" },
+  { jp: "私たちは現在マーケット賃料水準から年2.5%の成長を想定している", en: "We assume rent grows by 2.5% per year from the current market rent level.", cat: "GLP富里・プレゼン" },
+  { jp: "私たちはレバレッジ65%と出口CAPレート4.2%を想定している", en: "We assume 65% debt and a 4.2% exit cap rate.", cat: "GLP富里・プレゼン" },
+  { jp: "私たちはレバードIRR約12%を期待している", en: "We expect around 12% levered IRR.", cat: "GLP富里・プレゼン" },
+  { jp: "エクイティキャッシュオンキャッシュ約4.5%を期待している", en: "We expect around 4.5% equity cash-on-cash.", cat: "GLP富里・プレゼン" },
+  { jp: "これはGLPとの直接関係を通じたクローズドビッドプロセスだ", en: "This is a closed bid process through a direct relationship with GLP.", cat: "GLP富里・プレゼン" },
+  { jp: "私たちは今月初期価格を提出する予定だ", en: "We plan to submit an initial price this month.", cat: "GLP富里・プレゼン" },
+  { jp: "予想される取引タイムラインは9月から2月だ", en: "The expected transaction timeline is September to February.", cat: "GLP富里・プレゼン" },
+  { jp: "賃料・金利・出口CAPなど主要前提を議論するために別途協議を設けたい", en: "We would be happy to arrange a separate discussion to go through key assumptions such as rent, interest rate, and exit cap rate.", cat: "GLP富里・プレゼン" },
+  { jp: "固定・変動・ミックスにわたるキャピタルストラクチャーオプションも議論したい", en: "We would also like to discuss capital structure options across fixed, floating, or a mix.", cat: "GLP富里・プレゼン" },
+  { jp: "それは安定したインカムと賃料アップサイドを提供しHAPPの戦略に適合している", en: "It provides stable income with rent upside, which fits well with HAPP's strategy.", cat: "GLP富里・QA" },
+  { jp: "主なリスクは賃料・出口キャップ・金利だがいずれも管理可能だ", en: "The key risks are rent, exit cap, and interest rate, but all are reasonable.", cat: "GLP富里・QA" },
+  { jp: "4.2%は現在の3%台中盤の市場取引と比較して保守的だ", en: "4.2% is conservative compared to current market transactions in the mid-3% range.", cat: "GLP富里・QA" },
+  { jp: "オールイン約3.0%は直近の金融機関との議論から支持されている", en: "Around 3.0% all-in is supported by recent lender discussions.", cat: "GLP富里・QA" },
+  { jp: "変動や一部固定の場合リターンは改善するがリスクとのバランスが重要だ", en: "Returns would improve with floating or mixed structures, but we believe it is important to balance risk.", cat: "GLP富里・QA" },
+  { jp: "完全固定のほうが安定性を確保できると考えている", en: "We believe a fully fixed structure provides more stability.", cat: "GLP富里・QA" },
+  { jp: "賃料成長は高い建築コストと成田エリアの限られた供給によって支えられている", en: "Rent growth is supported by higher construction costs and relatively limited supply in the Narita area.", cat: "GLP富里・QA" },
+  { jp: "現在の賃料はコンプデータに基づきマーケットを下回っている", en: "Current rent is below market based on comparable evidence.", cat: "GLP富里・QA" },
+  { jp: "目標賃料は市場水準と本物件の特性に基づき達成可能だ", en: "The target rent is achievable based on market levels and the asset's features.", cat: "GLP富里・QA" },
+  { jp: "本物件は床荷重・柱間隔はマーケット水準で天井高はマーケット以上だ", en: "The asset has floor load and column spacing in line with the market, and clear height above market levels.", cat: "GLP富里・QA" },
+  { jp: "大きな庇によりオペレーション効率と賃料アップサイドが支えられている", en: "It benefits from a large canopy which supports operational efficiency and rent upside.", cat: "GLP富里・QA" },
+  { jp: "基本的な物流スペックは新しい物件と比較しても競争力がある", en: "Core logistics specifications are comparable to newer assets.", cat: "GLP富里・QA" },
+  { jp: "航空貨物と地域産業に支えられた安定需要を見込んでいる", en: "We expect stable demand supported by air cargo and local industry.", cat: "GLP富里・QA" },
+  { jp: "主に電子機器・半導体・EC商品などの高付加価値で時間に敏感な貨物だ", en: "They are mainly high-value and time-sensitive goods such as electronics, semiconductors, and e-commerce products.", cat: "GLP富里・QA" },
+  { jp: "インチョンはグローバルハブとして強いが成田は日本の主要ゲートウェイとして安定している", en: "Incheon is stronger as a global hub, but Narita remains a key gateway for Japan with stable domestic demand.", cat: "GLP富里・QA" },
+  { jp: "茨城の電子機器・機械製造業が成田周辺のB2B物流需要を支えている", en: "Ibaraki has strong manufacturing such as electronics and machinery, which supports B2B logistics demand around Narita.", cat: "GLP富里・QA" },
+  { jp: "本物件は広域配送・国内物流・周辺製造業の需要にも支えられている", en: "The asset also serves regional distribution and domestic logistics, and is supported by nearby industrial demand.", cat: "GLP富里・QA" },
+  { jp: "エントリー価格は私たちの市場価値見立てより約10%低い水準だ", en: "The entry price appears around 10% below our view of market value.", cat: "GLP富里・QA" },
+  { jp: "売主のアスキング価格は鑑定価格に基づいており入札価格は分析後に決定する", en: "The asking price is based on the seller's appraisal, and we will finalize our bid after further analysis.", cat: "GLP富里・QA" },
+  { jp: "この売却は売主の継続的なポートフォリオ入れ替えの一環だ", en: "The sale is part of the seller's ongoing portfolio rotation.", cat: "GLP富里・QA" },
+  { jp: "LTV65%はファンドの範囲内でリターン目標とのバランスも取れている", en: "65% LTV is within fund limits and balanced with return objectives.", cat: "GLP富里・QA" },
+  { jp: "CASBEE Aは日本の環境基準の中で高いレベルの認証だ", en: "CASBEE A is a high-level certification within Japan's environmental standards.", cat: "GLP富里・QA" },
+  { jp: "成田空港へのアクセスは良好で同一マーケットとして認識している", en: "Access to Narita Airport is still strong, and we consider it part of the same market.", cat: "GLP富里・QA" },
+  { jp: "都心にやや近いという点はむしろ利点だ", en: "It also benefits from being slightly closer to central Tokyo.", cat: "GLP富里・QA" },
+  { jp: "数字上はほぼ同じだが乗ると全然速く感じる", en: "On paper it's almost the same, but when you drive it, it feels a lot faster.", cat: "車・フレーズ" },
+  { jp: "段差の処理がうまい", en: "It deals with bumps better.", cat: "車・フレーズ" },
+  { jp: "妥協した感じがしない、ただ良くなった", en: "It doesn't feel compromised — it just got better.", cat: "車・フレーズ" },
+  { jp: "私たちは顧客の声を聞いた", en: "We listened to our customers.", cat: "車・フレーズ" },
+  { jp: "これは顧客側からの大きな要望だった", en: "This was really a huge request from the customer side.", cat: "車・フレーズ" },
+  { jp: "絶対ないとは言えない", en: "Never say never.", cat: "車・フレーズ" },
+  { jp: "両方のモデルがSTで得た経験から恩恵を受けた", en: "Both cars benefited from the experience we made with the ST.", cat: "車・フレーズ" },
+  { jp: "私たちは車の使いやすさの幅を広げた", en: "We broadened the bands of usability of the car.", cat: "車・フレーズ" },
+  { jp: "それが〜する機会を与えてくれた", en: "That gave us the opportunity to ~.", cat: "車・フレーズ" },
+  { jp: "高回転・自然吸気エンジン", en: "a high-revving non-turbo engine", cat: "車・専門用語" },
+  { jp: "エンジンが5,000から9,000回転まで激しく吹け上がる", en: "It revs from 5 to 9 even more ferociously.", cat: "車・専門用語" },
+  { jp: "ハイカム（より攻撃的なカムシャフト）", en: "hotter cams", cat: "車・専門用語" },
+  { jp: "より流量の高いシングルスロットルボディ", en: "single throttle bodies that flow better", cat: "車・専門用語" },
+  { jp: "依然として9,000回転まで回る", en: "It still revs to 9,000.", cat: "車・専門用語" },
+  { jp: "排気量（単語）", en: "displacement", cat: "車・専門用語" },
+  { jp: "ショートギアリング", en: "shorter gearing", cat: "車・専門用語" },
+  { jp: "PDKとマニュアル", en: "PDK and the manual", cat: "車・専門用語" },
+  { jp: "コーナーとコーナーの間でより強いトルク感がある", en: "You get more pulling power between the curves.", cat: "車・専門用語" },
+  { jp: "涙滴型コントロールアームを使っている", en: "We use teardrop-shaped control arms.", cat: "車・専門用語" },
+  { jp: "トップスピードで追加40kgのダウンフォースが生まれる", en: "At top speed it generates 40 kilos of additional downforce.", cat: "車・専門用語" },
+  { jp: "通常の道路でよりしなやかになるようダンパーをチューニングした", en: "We tuned the dampers to be more compliant on normal roads.", cat: "車・専門用語" },
+  { jp: "キャリパーにより大きなピストンを採用した", en: "We use bigger pistons on the calipers.", cat: "車・専門用語" },
+  { jp: "ブレーキ冷却を改善した", en: "We improved the brake cooling.", cat: "車・専門用語" },
+  { jp: "カーボンブレーキ（単語）", en: "carbon brakes", cat: "車・専門用語" },
+  { jp: "マグネシウムホイールは超軽量だ", en: "The magnesium wheel is really super light.", cat: "車・専門用語" },
+  { jp: "標準アルミホイールでも1.7kg軽量化された", en: "Even the standard aluminum wheels lost 1.7 kilos.", cat: "車・専門用語" },
+  { jp: "EU6排ガス規制適合車だ", en: "It's an EU6 car.", cat: "車・専門用語" },
+  { jp: "公道認証を取得するのは簡単ではなかった", en: "It wasn't easy to get the car homologated.", cat: "車・専門用語" },
+  { jp: "4人乗りの全規制を満たす必要がある", en: "You have to fulfill all the regulations for a four-seater.", cat: "車・専門用語" },
+];
+
+const ALL_PHRASES_COMBINED = [...ALL_PHRASES, ...ALL_PHRASES2];
+const ALL_PHRASES3 = [
+  { jp: "レースはまだ始まっていない", en: "The race hasn't started yet.", cat: "富士・レース当日" },
+  { jp: "ポルシェのディーラーが用意してくれたスペース", en: "a space prepared by the Porsche dealer", cat: "富士・レース当日" },
+  { jp: "無料ドリンクがある", en: "there are complimentary drinks", cat: "富士・レース当日" },
+  { jp: "レースは3時に始まり翌日3時頃まで続く", en: "The race starts at 3pm and runs through around 3pm tomorrow.", cat: "富士・レース当日" },
+  { jp: "まさに始まろうとしている", en: "is about to begin", cat: "富士・レース当日" },
+  { jp: "盛り上がりに欠けている", en: "The atmosphere is a little lacking.", cat: "富士・レース当日" },
+  { jp: "バックストレートに沿ったスタンド", en: "the stands along the back straight", cat: "富士・レース当日" },
+  { jp: "空席が目立つ", en: "look noticeably empty", cat: "富士・レース当日" },
+  { jp: "車が続々と現れてきた", en: "The cars are appearing one after another.", cat: "富士・レース当日" },
+  { jp: "グリッドウォークが始まった", en: "The grid walk has started.", cat: "富士・レース当日" },
+  { jp: "観客がバックストレートを散策している", en: "The audience are strolling on the back straight.", cat: "富士・レース当日" },
+  { jp: "車がバックストレートに並んでいる", en: "The cars are lined up on the back straight.", cat: "富士・レース当日" },
+  { jp: "様々な色の車が見える", en: "I can see cars in a variety of colors.", cat: "富士・レース当日" },
+  { jp: "スポンサー名が車に貼られている", en: "Sponsors' names are wrapped on the cars.", cat: "富士・レース当日" },
+  { jp: "正確な名前が思い出せない", en: "I can't recall the exact names.", cat: "富士・レース当日" },
+  { jp: "ポルシェやBMWなどのメーカーがレース用に作った車だ", en: "cars built for racing by manufacturers like Porsche and BMW", cat: "富士・レース当日" },
+  { jp: "ディーラーに招待された全員がグリッドウォークに向かっている", en: "Everyone invited by the dealer is heading to the grid walk.", cat: "富士・レース当日" },
+  { jp: "バックストレートを歩くだけでは物足りない", en: "Just walking along the back straight isn't that exciting to me.", cat: "富士・レース当日" },
+  { jp: "観客が車とドライバーと写真を撮るフォトセッションがある", en: "Photo sessions are planned where the audience can take photos with the cars and drivers.", cat: "富士・レース当日" },
+  { jp: "私は人混みや写真を撮られるのが得意でない", en: "I'm not great with crowded places or being photographed.", cat: "富士・レース当日" },
+  { jp: "私が本当にしたいのはスポーツカーの排気音を聴くことだ", en: "What I really want is to hear the exhaust notes of the sports cars.", cat: "富士・レース当日" },
+  { jp: "ローリングスタートだった", en: "This was a rolling start.", cat: "富士・レース観戦" },
+  { jp: "車が隊列を組んでゆっくり走る", en: "The cars form a procession and run slowly.", cat: "富士・レース観戦" },
+  { jp: "シグナルがグリーンになると加速する", en: "They accelerate when the signal turns green.", cat: "富士・レース観戦" },
+  { jp: "約50台が参加していると思う", en: "I estimate around 50 cars are taking part.", cat: "富士・レース観戦" },
+  { jp: "高低のある様々な音が聞こえる", en: "I can hear a variety of sounds, higher and lower pitched.", cat: "富士・レース観戦" },
+  { jp: "私の担当営業が来てくれた", en: "My sales rep came over.", cat: "富士・レース観戦" },
+  { jp: "彼は昨年のレース車を見せてくれた", en: "He showed me the car they ran last year.", cat: "富士・レース観戦" },
+  { jp: "最も驚いたのはドアの重さだった", en: "What surprised me most was the weight of the doors.", cat: "富士・レース観戦" },
+  { jp: "入口が狭いので乗り込むのに時間がかかる", en: "The opening is so narrow that it takes a lot of time to get in.", cat: "富士・レース観戦" },
+  { jp: "多くのパーツがレース用に交換されている", en: "Many parts are replaced for racing from the production car.", cat: "富士・レース観戦" },
+  { jp: "エアコンの吹き出し口（単語）", en: "air vent", cat: "富士・レース観戦" },
+  { jp: "いくつかのパーツはそのまま残されていた", en: "Some parts remained.", cat: "富士・レース観戦" },
+  { jp: "驚いたことに今2,300万円で販売されている", en: "Surprisingly, it's now on sale for 23,000,000 yen.", cat: "富士・レース観戦" },
+  { jp: "手前には〜がある", en: "In the foreground, there are ~.", cat: "富士・レース観戦" },
+  { jp: "奥には〜が見える", en: "In the background, you can see ~.", cat: "富士・レース観戦" },
+  { jp: "芝生の丘に設営されたテント", en: "tents set up on a grassy hill", cat: "富士・レース観戦" },
+  { jp: "全体的に〜な雰囲気がある", en: "The whole scene gives you a sense of ~.", cat: "富士・レース観戦" },
+  { jp: "テレビで見るより全然大きい", en: "It's much bigger than it looks on TV.", cat: "富士・レース観戦" },
+  { jp: "曇り空の下に広がる広い谷", en: "a wide valley spreading out beneath a cloudy sky", cat: "富士・レース観戦" },
+  { jp: "中央にオープンキッチンがある", en: "The restaurant has an open kitchen in the center.", cat: "レストラン・食事描写" },
+  { jp: "それを囲むカウンター席がある", en: "There is a counter wrapping around it.", cat: "レストラン・食事描写" },
+  { jp: "白い服の人がえらい人らしい", en: "The one in white appears to be the head chef.", cat: "レストラン・食事描写" },
+  { jp: "よく知る人は今日休みだ", en: "The one I know well is off today.", cat: "レストラン・食事描写" },
+  { jp: "落ち着いた色鮮やかな釉薬の小皿がある", en: "There are small side dishes in calm but colorful colors.", cat: "レストラン・食事描写" },
+  { jp: "日本らしい感じがする", en: "It feels very Japanese.", cat: "レストラン・食事描写" },
+  { jp: "〜に関して言えば", en: "When it comes to ~", cat: "レストラン・食事描写" },
+  { jp: "選択肢はだいたい〜だ", en: "The options are usually ~.", cat: "レストラン・食事描写" },
+  { jp: "なるべく〜を避けるようにしている", en: "I try to avoid ~ as much as possible.", cat: "レストラン・食事描写" },
+  { jp: "糖分が多いから", en: "because of the sugar content", cat: "レストラン・食事描写" },
+  { jp: "大好きだけど", en: "even though I love them", cat: "レストラン・食事描写" },
+  { jp: "天井は格子状のスチールフレームがある", en: "The ceiling has a steel grid frame arranged in a grid pattern.", cat: "レストラン・食事描写" },
+  { jp: "オレンジとゴールドの中間のような照明だ", en: "The lighting is warm, somewhere between orange and gold.", cat: "レストラン・食事描写" },
+  { jp: "落ち着きと高級感を与えている", en: "It gives the space a calm, upscale atmosphere.", cat: "レストラン・食事描写" },
+  { jp: "今日はとうもろこしとさつまいもにした", en: "I went with corn and sweet potato today.", cat: "レストラン・食事描写" },
+  { jp: "味付けなしでも自然に甘い", en: "naturally sweet with no seasoning at all", cat: "レストラン・食事描写" },
+  { jp: "〜が添えてある", en: "It comes with ~.", cat: "レストラン・食事描写" },
+  { jp: "少量のバター", en: "a small pat of butter", cat: "レストラン・食事描写" },
+  { jp: "病みつきになる味だ", en: "It's absolutely addictive.", cat: "レストラン・食事描写" },
+  { jp: "3種類の薬味が添えられている", en: "It comes with three sides — salt, yuzu pepper, and sauce.", cat: "レストラン・食事描写" },
+  { jp: "まず塩から始めて次にゆず胡椒に移る", en: "I always start with salt, then move on to yuzu pepper.", cat: "レストラン・食事描写" },
+  { jp: "ソースは最後にとっておく", en: "I save the sauce for last.", cat: "レストラン・食事描写" },
+  { jp: "ご飯との相性が抜群だ", en: "The combination with rice is absolutely unbeatable.", cat: "レストラン・食事描写" },
+  { jp: "箸が止まらなかった", en: "I couldn't stop my chopsticks.", cat: "レストラン・食事描写" },
+  { jp: "AなのかBなのかわからないが〜", en: "I'm not sure whether it's A or B, but ~", cat: "レストラン・食事描写" },
+  { jp: "家庭では出せない食感だ", en: "It has a texture you simply can't make at home.", cat: "レストラン・食事描写" },
+  { jp: "アオサが入っていて独特の風味がある", en: "It contains sea lettuce, which gives it a unique flavor.", cat: "レストラン・食事描写" },
+  { jp: "そこまで混んではなく過ごしやすかった", en: "It wasn't too crowded, which made for a comfortable experience.", cat: "レストラン・食事描写" },
+  { jp: "レース関係者のようなお客さんが多かった", en: "Many of the guests seemed to be connected to the race.", cat: "レストラン・食事描写" },
+  { jp: "会計して出た", en: "I paid the bill and headed out.", cat: "レストラン・食事描写" },
+  { jp: "鶏もも（部位）", en: "chicken thigh", cat: "レストラン・食事描写" },
+  { jp: "高級感がある（形容詞）", en: "upscale", cat: "レストラン・食事描写" },
+];
+
+const ALL_PHRASES_FULL = [...ALL_PHRASES, ...ALL_PHRASES2, ...ALL_PHRASES3];
+
+const NEXT_DAYS = { 0: 0, 1: 2, 2: 7 };
+const STORAGE_KEY = "english_srs_v1";
+const SPECIAL_CATS = ["今日の学習", "もう一回", "ギリギリ", "完璧"];
+const CAT_LIST = ["すべて", ...SPECIAL_CATS, ...new Set(ALL_PHRASES_FULL.map(p => p.cat))];
+
+let records = {};
+let deck = [];
+let current = 0;
+let revealed = false;
+let sessionStats = { 0: 0, 1: 0, 2: 0 };
+let activeCat = "今日の学習";
+
+function todayStr() { return new Date().toISOString().slice(0, 10); }
+function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); }
+function loadRecords() { try { const s = localStorage.getItem(STORAGE_KEY); if (s) records = JSON.parse(s); } catch(e) {} }
+function saveRecords() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); } catch(e) {} }
+function shuffle(arr) { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function buildDeck(cat) {
+  const today = todayStr();
+  let phrases;
+  if (cat === "今日の学習") {
+    phrases = ALL_PHRASES_FULL.filter(p => { const r = records[p.jp]; if (!r) return true; if (r.level === 0) return true; return r.nextDate <= today; });
+  } else if (cat === "もう一回") {
+    phrases = ALL_PHRASES_FULL.filter(p => records[p.jp]?.level === 0);
+  } else if (cat === "ギリギリ") {
+    phrases = ALL_PHRASES_FULL.filter(p => records[p.jp]?.level === 1);
+  } else if (cat === "完璧") {
+    phrases = ALL_PHRASES_FULL.filter(p => records[p.jp]?.level === 2);
+  } else if (cat === "すべて") {
+    phrases = [...ALL_PHRASES_FULL];
+  } else {
+    phrases = ALL_PHRASES_FULL.filter(p => p.cat === cat);
+  }
+  return shuffle(phrases);
+}
+
+function getCounts() {
+  const today = todayStr();
+  return {
+    unlearned: ALL_PHRASES_FULL.filter(p => !records[p.jp]).length,
+    again: ALL_PHRASES_FULL.filter(p => records[p.jp]?.level === 0).length,
+    hard: ALL_PHRASES_FULL.filter(p => records[p.jp]?.level === 1).length,
+    perfect: ALL_PHRASES_FULL.filter(p => records[p.jp]?.level === 2).length,
+    todayDue: ALL_PHRASES_FULL.filter(p => { const r = records[p.jp]; if (!r) return true; if (r.level === 0) return true; return r.nextDate <= today; }).length,
+  };
+}
+
+function catCount(cat) {
+  const c = getCounts();
+  if (cat === "すべて") return ALL_PHRASES_FULL.length;
+  if (cat === "今日の学習") return c.todayDue;
+  if (cat === "もう一回") return c.again;
+  if (cat === "ギリギリ") return c.hard;
+  if (cat === "完璧") return c.perfect;
+  return ALL_PHRASES_FULL.filter(p => p.cat === cat).length;
+}
+
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text.replace(/~/g, ""));
+  u.lang = "en-US"; u.rate = 0.9;
+  window.speechSynthesis.speak(u);
+  const el = document.getElementById("cardEn");
+  if (el) { el.classList.add("speaking"); u.onend = u.onerror = () => { el && el.classList.remove("speaking"); }; }
+}
+
+function updateStats() {
+  const c = getCounts();
+  const items = [
+    { label: "未学習", count: c.unlearned, color: "var(--muted)" },
+    { label: "もう一回", count: c.again, color: "var(--red)" },
+    { label: "ギリギリ", count: c.hard, color: "var(--yellow)" },
+    { label: "完璧", count: c.perfect, color: "var(--green)" },
+  ];
+  document.getElementById("statsRow").innerHTML = items.map(s =>
+    `<div class="stat-box"><div class="stat-num" style="color:${s.color}">${s.count}</div><div class="stat-label">${s.label}</div></div>`
+  ).join("");
+}
+
+function updateProgress() {
+  const total = deck.length;
+  const pct = total > 0 ? (current / total) * 100 : 0;
+  document.getElementById("progressFill").style.width = pct + "%";
+  document.getElementById("progressText").textContent = current + " / " + total;
+}
+
+function buildSelectOptions() {
+  const sel = document.getElementById("catSelect");
+  sel.innerHTML = CAT_LIST.map(cat =>
+    `<option value="${cat}"${cat === activeCat ? " selected" : ""}>${cat}（${catCount(cat)}）</option>`
+  ).join("");
+}
+
+function startDeck() {
+  deck = buildDeck(activeCat);
+  current = 0; revealed = false; sessionStats = { 0: 0, 1: 0, 2: 0 };
+  updateStats(); updateProgress(); renderCard();
+}
+
+function onCatChange() { activeCat = document.getElementById("catSelect").value; startDeck(); }
+
+function renderCard() {
+  const area = document.getElementById("mainArea");
+  if (current >= deck.length) { renderResult(area); return; }
+  const card = deck[current];
+  area.innerHTML = `
+    <div class="card" id="cardEl" onclick="revealCard()">
+      <div class="card-cat">${card.cat}</div>
+      <div class="card-jp">${card.jp}</div>
+      <div class="card-hint" id="cardHint">タップして英語を確認</div>
+      <div class="card-en" id="cardEn" style="display:none" onclick="event.stopPropagation();speak(deck[current].en)">🔈 ${card.en}</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-inactive" id="btnAgain" disabled onclick="rate(0)">😓<br>もう一回</button>
+      <button class="btn btn-inactive" id="btnHard" disabled onclick="rate(1)">🤔<br>ギリギリ<br><span style="font-size:9px;opacity:0.6">2日後</span></button>
+      <button class="btn btn-inactive" id="btnGood" disabled onclick="rate(2)">✨<br>完璧！<br><span style="font-size:9px;opacity:0.6">7日後</span></button>
+    </div>`;
+}
+
+function revealCard() {
+  if (revealed) return;
+  revealed = true;
+  document.getElementById("cardHint").style.display = "none";
+  document.getElementById("cardEn").style.display = "block";
+  ["btnAgain","btnHard","btnGood"].forEach(id => document.getElementById(id).disabled = false);
+  document.getElementById("btnAgain").className = "btn btn-again";
+  document.getElementById("btnHard").className = "btn btn-hard";
+  document.getElementById("btnGood").className = "btn btn-good";
+  document.getElementById("cardEl").onclick = null;
+  if (deck[current]) speak(deck[current].en);
+}
+
+function rate(level) {
+  const card = deck[current];
+  const today = todayStr();
+  records[card.jp] = { level, lastDate: today, nextDate: level === 0 ? today : addDays(today, NEXT_DAYS[level]) };
+  saveRecords(); sessionStats[level]++;
+  current++; revealed = false;
+  updateStats(); updateProgress(); buildSelectOptions(); renderCard();
+}
+
+function renderResult(area) {
+  document.getElementById("progressFill").style.width = "100%";
+  document.getElementById("progressText").textContent = deck.length + " / " + deck.length;
+  area.innerHTML = `
+    <div class="result">
+      <div class="result-title">Complete!</div>
+      <div class="result-stats">
+        <div class="result-box"><div class="result-num" style="color:var(--red)">${sessionStats[0]}</div><div class="result-label">もう一回</div></div>
+        <div class="result-box"><div class="result-num" style="color:var(--yellow)">${sessionStats[1]}</div><div class="result-label">ギリギリ</div></div>
+        <div class="result-box"><div class="result-num" style="color:var(--green)">${sessionStats[2]}</div><div class="result-label">完璧！</div></div>
+      </div>
+      <button class="btn-restart" onclick="startDeck()">もう一度やる</button>
+    </div>`;
+}
+
+loadRecords();
+buildSelectOptions();
+startDeck();
+</script>
+</body>
+</html>
